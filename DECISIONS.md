@@ -22,6 +22,12 @@ The owner's standing rulings, by topic (`AGENTS.md`, Rule 5).
 - 2026-11-28, the user, asked whether to start the spike: first the issue
   queues of lean-zio and rr2-deck.
 
+- 2026-11-28, the user, asked whether to push the new commits of rr2-deck and
+  lean-zio (without force): push, and do not ask (the answer, translated).
+  The agent's reading of its scope, not the user's words: ordinary,
+  fast-forward pushes of these two repositories' `main`, after their checks
+  and a secret scan.
+
 ## File types
 
 - 2026-11-28, the user: lean-zio is on zio, a Zig library, so it holds Zig
