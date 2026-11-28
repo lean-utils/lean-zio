@@ -2,6 +2,8 @@
 
 ## Proposed
 
+zeek3e Decide whether the file check lives in a sub-package, so that consumers do not fetch lean-files
+
 ## Needs a decision
 
 olcxf6 lean-zio spike on macOS: build the first API and answer its eight points
