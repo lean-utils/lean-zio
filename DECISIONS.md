@@ -12,6 +12,13 @@ The owner's standing rulings, by topic (`AGENTS.md`, Rule 5).
   lean-zio on zio): lean-zio on zio, the Zig library, mostly new code.
 - 2026-11-28, the user: this repository, `lean-utils/lean-zio`, is public.
 
+- 2026-11-28, the user: the API the models proposed is accepted (a loop Lean
+  owns, readiness of any descriptor, signals, process exits, a cross-thread
+  wake, a wait returning events); what to take from `lean-zio-http` and how
+  Zig files are admitted are for the session and the models to decide;
+  `lean-zio-http` moves to lean-zio later. Decided in
+  [docs/decisions/0001-first-api.md](docs/decisions/0001-first-api.md).
+
 ## File types
 
 - 2026-11-28, the user: lean-zio is on zio, a Zig library, so it holds Zig

@@ -5,7 +5,8 @@ Zig library, for programs where Lean owns the loop and waits for events.
 
 ## Status
 
-No code yet and no API: the design is not settled. The repository holds its
+No code yet. The first API is described, provisionally, in
+[docs/decisions/0001-first-api.md](docs/decisions/0001-first-api.md). The repository holds its
 license, its rules for agents and the pinned Lean toolchain
 (`lean-toolchain`).
 

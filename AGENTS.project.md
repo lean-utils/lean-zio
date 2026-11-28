@@ -12,7 +12,8 @@ nothing here repeats them.
 
 ## Status
 
-No code yet. The first consumer is rr2-deck; the API is not designed.
+No code yet. The first consumer is rr2-deck. The first API is described,
+provisionally, in `docs/decisions/0001-first-api.md`.
 
 ## Architecture map
 
