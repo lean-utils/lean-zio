@@ -19,6 +19,9 @@ The owner's standing rulings, by topic (`AGENTS.md`, Rule 5).
   `lean-zio-http` moves to lean-zio later. Decided in
   [docs/decisions/0001-first-api.md](docs/decisions/0001-first-api.md).
 
+- 2026-11-28, the user, asked whether to start the spike: first the issue
+  queues of lean-zio and rr2-deck.
+
 ## File types
 
 - 2026-11-28, the user: lean-zio is on zio, a Zig library, so it holds Zig
