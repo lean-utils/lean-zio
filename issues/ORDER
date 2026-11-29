@@ -14,6 +14,7 @@ przpmt Tag a lean-zio commit for its consumer and test a build from an outside p
 ifwf3e Replace lz_wait's one-nanosecond cap with a flush operation in zio
 np7pev A signal's kqueue gets close-on-exec only after it is created
 sawa73 Bring the decision records 0001 and 0002 up to the current zio pin
+xu2roe Check whether wait hands out events before the kernel accepted their cleanup when a poll fails
 
 ## Needs a decision
 
