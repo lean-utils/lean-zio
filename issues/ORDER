@@ -1,5 +1,7 @@
 ## Next, in order
 
+q5mhnt Declare lake test as lean-zio's rr2 check
+
 ## Proposed
 
 zeek3e Decide whether the file check lives in a sub-package, so that consumers do not fetch lean-files
@@ -14,5 +16,3 @@ ffk2s2 zio: a refused kqueue registration is reported as readiness
 2s7h2t zio: ProcessWait calls a blocking waitpid on any event
 
 ## Needs a decision
-
-q5mhnt Declare lake test as lean-zio's rr2 check
