@@ -13,6 +13,7 @@ iieewo Move lean-zio-http to lean-zio
 tukihn A signal watch sometimes wakes with no signal to take
 bfl7c4 Offer the tests' C helpers to lean-posix
 tmqaar Closing the last watcher of a signal can lose it and leak SIG_IGN to a child
-ffgt5u Keep lean-zio's test and check dependencies away from its consumers
 
 ## Needs a decision
+
+ffgt5u Keep lean-zio's test and check dependencies away from its consumers
