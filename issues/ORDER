@@ -4,6 +4,7 @@ q5mhnt Declare lake test as lean-zio's rr2 check
 izrpgy Install the file-check hook in lean-zio's main checkout
 ffk2s2 zio: a refused kqueue registration is reported as readiness
 2s7h2t zio: ProcessWait calls a blocking waitpid on any event
+xikfph zio: a kevent call that fails keeps its changes, so every later wait fails
 
 ## Proposed
 
@@ -15,5 +16,3 @@ tmqaar Closing the last watcher of a signal can lose it and leak SIG_IGN to a ch
 ffgt5u Keep lean-zio's test and check dependencies away from its consumers
 
 ## Needs a decision
-
-xikfph zio: a kevent call that fails keeps its changes, so every later wait fails

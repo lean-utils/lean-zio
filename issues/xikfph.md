@@ -1,7 +1,6 @@
 zio: a kevent call that fails keeps its changes, so every later wait fails
 
-Question: should the same zio change also drop or split a change buffer that kevent rejects as a whole?
-Options: include it in the zio fix and offer it upstream | only report it upstream | leave it as a documented limit
+Decided by owner 2026-11-29: include it in the zio fix and offer it upstream. Not chosen: only report it upstream | leave it as a documented limit.
 
 Read in the source, not reproduced (docs/decisions/0002-spike-results.md, "Other limits"). `poll` in
 `src/ev/backends/kqueue.zig` (from line 755) passes every buffered change and an
