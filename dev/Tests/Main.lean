@@ -2,12 +2,11 @@ import Tests.Terminal
 import Tests.Events
 import Files
 
-/-! `lake test`: the file rule, the Zig loop's tests, the check of the build's
-target and the eight points of `docs/decisions/0001-first-api.md`, "What the
-spike must show". The suite runs without arguments, or with one that holds a
-`/`, which is not read: the `lake test --` line of `.rr2/check` is given the path
-of the file executed (`.rr2/check`, or rr2's copy of it). With a child's name
-the program is a child of one of those tests. -/
+/-! `lake test`: the file rule, the root's `pre-commit`, the Zig loop's tests,
+the check of the build's target and the eight points of
+`docs/decisions/0001-first-api.md`, "What the spike must show". The root
+package's `lake test` runs the suite from the repository's root, with no
+argument. With a child's name the program is a child of one of those tests. -/
 
 open Tests
 
@@ -20,12 +19,46 @@ private def command (cmd : String) (args : Array String)
   let code ← child.wait
   unless code == 0 do fail s!"{cmd} {args} ended with {code}"
 
+/-- The root package's `pre-commit`, which git's hook runs: it accepts the
+repository's index, rejects one that holds a file the rule refuses, named by
+`--index` or by `GIT_INDEX_FILE`, and rejects other arguments and a missing
+index. An inherited `GIT_INDEX_FILE` does not reach the git that the nested Lake
+runs in a dependency's checkout, which would report it as changed. -/
+private def preCommit (lake : String) : IO Unit := do
+  let output (args : List String) (index : Option String) : IO IO.Process.Output :=
+    IO.Process.output
+      { cmd := lake, args := #["exe", "pre-commit"] ++ args.toArray,
+        env := #[("GIT_INDEX_FILE", index)] }
+  let run (args : List String) : IO UInt32 := return (← output args none).exitCode
+  IO.FS.withTempDir fun dir => do
+    let bad := (dir / "index").toString
+    let own ← IO.Process.output
+      { cmd := "git", args := #["rev-parse", "--path-format=absolute", "--git-path", "index"] }
+    expectEq "git rev-parse" own.exitCode 0
+    IO.FS.writeBinFile bad (← IO.FS.readBinFile own.stdout.trimAscii.toString)
+    expectEq "a clean index, --index" (← run ["--index", bad]) 0
+    command "git" #["update-index", "--add", "--cacheinfo",
+      "100644,e69de29bb2d1d6434b8b29ae775ad8c2e48c5391,bad.sh"] #[("GIT_INDEX_FILE", some bad)]
+    expectEq "the repository's index" (← run []) 0
+    let refused (what : String) (out : IO.Process.Output) : IO Unit := do
+      expectEq what out.exitCode 1
+      expect s!"{what} names bad.sh: {out.stderr}" ((out.stderr.splitOn "bad.sh: neither").length == 2)
+    refused "a refused file, --index" (← output ["--index", bad] none)
+    let inherited ← output [] (some bad)
+    refused "a refused file, GIT_INDEX_FILE" inherited
+    expect s!"no changed dependency checkout: {inherited.stderr}"
+      ((inherited.stderr.splitOn "repository has local changes").length == 1)
+    expectEq "a missing index" (← run ["--index", (dir / "none").toString]) 1
+    expectEq "a directory as the index" (← run ["--index", dir.toString]) 1
+    expectEq "an unknown argument" (← run ["--other"]) 2
+
 private def suite : IO UInt32 := do
   Posix.alarm hangSeconds -- delay: test deadline: the whole suite, whose waits block for events
   let lake := (← IO.getEnv "LAKE").getD "lake"
   let checks : List (String × IO Unit) := [
     ("files", do
       unless (← LeanFiles.check Files.rule "files") == 0 do fail "the file rule"),
+    ("pre-commit", preCommit lake),
     -- Lake puts the toolchain's libraries on DYLD_LIBRARY_PATH, where Zig would
     -- find another libLLVM than its own.
     ("zig build test", command "zig" #["build", "test"] #[("DYLD_LIBRARY_PATH", none)]),
@@ -71,7 +104,4 @@ def main : List String → IO UInt32
   | ["winch"] => do
     Posix.alarm hangSeconds -- delay: test deadline: the child of point 6's storm
     winchChild
-  | [gate] => do
-    unless gate.contains '/' do fail s!"unknown arguments: {[gate]}"
-    suite
   | args => fail s!"unknown arguments: {args}"

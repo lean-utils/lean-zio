@@ -15,14 +15,9 @@ backend. -/
 package «lean-zio» where
   leanOptions := #[⟨`warningAsError, true⟩]
 
--- The owner's file-type rule (`LeanFiles`); `Files.lean` keeps this
--- repository's allowlist. Pinned by a commit that carries the tag
--- `pin/d285a4629fe5` there.
-require «lean-files» from git "https://github.com/lean-utils/lean-files" @ "d285a4629fe5e35a21e0d3f095da219c3255ce5d"
-
--- The tests' PTYs, `posix_spawn` and signals; the library imports nothing of
--- it. Pinned by a commit that carries the tag `pin/dbf6a7ad73c9` there.
-require «lean-posix» from git "https://github.com/lean-utils/lean-posix" @ "dbf6a7ad73c932b76db6b6063760d6b630171d65"
+-- No `require` here: every consumer would fetch it. What only the tests and
+-- the file check need is required by the nested package `dev/`
+-- (`docs/decisions/0001-first-api.md`, "The nested package").
 
 @[default_target] lean_lib LeanZio
 
@@ -141,26 +136,23 @@ script «target-check» do
     IO.println "target-check: ok"
     return 0
 
-/-- The tests' C (`c/test_support.c`): what lean-posix does not bind. -/
-target «test-support.o» pkg : System.FilePath := do
-  let src ← inputTextFile <| pkg.dir / "c" / "test_support.c"
-  buildO (pkg.buildDir / "test" / "test_support.o") src
-    #["-I", (← getLeanIncludeDir).toString] #["-O2", "-fPIC", "-Wall", "-Wextra", "-Werror"] "cc" getLeanTrace
-
-lean_lib Tests
-
+/-- `lake test`: the tests of `dev/` (`dev/Tests/Main.lean`). It takes no
+argument, or one that holds a `/`, which is not read: the `lake test --` line of
+`.rr2/check` is given the path of the file executed (`.rr2/check`, or rr2's copy
+of it). -/
 @[test_driver]
-lean_exe tests where
-  root := `Tests.Main
-  moreLinkObjs := #[«test-support.o»]
-  needs := #[`@«lean-posix»/«lean-posix-ctty»]
+script test args do
+  unless args matches [] do
+    unless args matches [_] && args.all (·.contains '/') do
+      IO.eprintln s!"test: unknown arguments: {args}"
+      return 1
+  -- The suite runs in this package's directory.
+  let child ← IO.Process.spawn
+    { cmd := (← getLake).toString, args := #["-d", "dev", "exe", "tests"], cwd := some __dir__ }
+  child.wait
 
-lean_lib Files
-
--- The file-type check of the index (`Files.lean`), installed as the git
--- pre-commit hook by `lake exe setup-hooks`; the gate is `lake test`.
+-- The file-type check of the index, which git's pre-commit hook runs as
+-- `lake exe pre-commit --index FILE` from the work tree's root; it forwards to
+-- `dev/`. The gate is `lake test`.
 lean_exe «pre-commit» where
   root := `PreCommit
-
-lean_exe «setup-hooks» where
-  root := `SetupHooks

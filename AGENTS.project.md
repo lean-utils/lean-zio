@@ -32,8 +32,9 @@ update of the zio pin, recheck that record's findings.
 | `c/glue.c` | Lean objects around the C ABI of the loop; no policy | `lean.h`, the `lz_*` exports |
 | `zig/src/loop.zig` | The loop: slots and tokens, thread ownership, signals, waker; calls no Lean code | zio (`zio.ev`), libc |
 | `build.zig`, `lakefile.lean` | The static library `leanzio` and its traced build | Zig, Lake |
-| `Tests/`, `c/test_support.c` | `lake test` | `LeanZio`, `lean-posix` (tests only) |
-| `Files.lean`, `PreCommit.lean`, `SetupHooks.lean` | The file-type rule and its hook | `lean-files` |
+| `dev/` (a nested package), `c/test_support.c` | `dev/Tests/`: `lake test` | `LeanZio`, `lean-posix` (tests only) |
+| `dev/Files.lean`, `dev/FilesCheck.lean`, `dev/SetupHooks.lean` | The file-type rule, its check and hook installer | `lean-files` |
+| `lakefile.lean`, `PreCommit.lean` | The root package, which requires no package; its test driver and `lake exe pre-commit` run `dev/` | nothing |
 
 Trust assumptions, none of them proved: macOS's kqueue, signals and PTYs behave
 as measured; zio's `zio.ev` keeps one completion per arm and reaps with
@@ -42,6 +43,9 @@ a watched pid and keeps an armed descriptor open. The signal dispositions of
 the process are shared with its other code.
 
 Owned persistent data: none.
+
+The manifest of `dev/` is updated with `lake -d dev update --keep-toolchain`
+(without the flag Lake writes a second toolchain pin, `dev/lean-toolchain`).
 
 Verification: `lake build` and `lake test`. rr2's gate (`.rr2/check`) is
 `lake test`; rr2 refuses a branch that changes it without the owner's approval.

@@ -13,6 +13,8 @@ def rule : LeanFiles.Rule where
     { path := "LICENSE", reason := "the license" },
     { path := "lean-toolchain", reason := "the pinned toolchain, read by elan" },
     { path := "lake-manifest.json", reason := "Lake's record of the pinned dependencies" },
+    { path := "dev/lake-manifest.json",
+      reason := "Lake's record of the dependencies of the tests and the file check" },
     { path := "issues/ORDER", reason := "the queue's order, written by rr2" },
     { path := "build.zig", reason := "Zig reads its build from this name: the one library and its test" },
     { path := "build.zig.zon", reason := "Zig reads the zio pin from this name" },

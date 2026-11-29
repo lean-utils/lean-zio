@@ -1,6 +1,5 @@
 ## Next, in order
 
-ffgt5u Keep lean-zio's test and check dependencies away from its consumers
 tukihn A signal watch sometimes wakes with no signal to take
 
 ## Proposed
@@ -15,5 +14,6 @@ xq72rk zio: kqueue's mach_port arm reports success for a refused registration
 3ielm7 zio: a process watch of a child that is still ending blocks the loop
 gbgzjx zio: a poll interrupted by a signal drops its buffered kqueue changes unchecked on macOS
 3qluiv zio: without memory for a longer event list every poll fails
+v3pger lean-zio: dev/.lake too keeps the run's check from recording a PASS
 
 ## Needs a decision

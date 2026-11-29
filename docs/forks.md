@@ -36,7 +36,7 @@ here: it rebases it and takes upstream's security fixes.
   fails" (both failed before the fix), and "Pipe: poll for writability with the
   read end closed is ready" (`./check.sh --full` there).
 - The check here, against the artifact built: `lake test`, "point 2: the
-  terminal" (`Tests/Terminal.lean`), which failed on the upstream pin.
+  terminal" (`dev/Tests/Terminal.lean`), which failed on the upstream pin.
 
 ### A refused `ProcessWait` registration (2s7h2t)
 

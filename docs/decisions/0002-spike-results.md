@@ -219,10 +219,11 @@ PTYs, `posix_spawn` with a controlling terminal, window sizes and `kill`.
   noting that consumers fetch a root `require`.
 - Chosen: A. `LeanZio` imports nothing of it; `c/test_support.c` binds only what
   `lean-posix` lacks. It is the owner's own library, so it adds no outside
-  trust. This section is the record of the dependency; the nested package, which
-  would keep consumers from fetching it, is proposed to the owner.
-- To undo: revert the commit that adds this record, or replace the `require`
-  with test C.
+  trust. This section is the record of the dependency. The nested package, which
+  keeps consumers from fetching it, was proposed to the owner, who decided for
+  it on 2026-11-29 (item ffgt5u): the `require` is in `dev/lakefile.lean`
+  ([0001](0001-first-api.md), "The nested package").
+- To undo: replace the `require` with test C.
 
 ## `/dev/tty` and the zio fix
 

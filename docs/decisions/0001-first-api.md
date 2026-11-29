@@ -67,5 +67,35 @@ Exact-path exceptions with a reason each for every Zig file and
 `build.zig.zon`; C in one named directory. No exemption of a whole directory
 and no change to lean-files. Reconsider when `lean-zio-http` moves here.
 
-Proposed by fable and not decided: keep the check in a sub-package, so that
-consumers do not fetch lean-files to build.
+Proposed by fable and not decided then, decided since (below): keep the check
+in a sub-package, so that consumers do not fetch lean-files to build.
+
+## The nested package
+
+Amendment, decided by the owner 2026-11-29 (queue item ffgt5u): the tests' and
+the file check's dependencies move to a nested package that requires this one.
+Not chosen: keep the root requires. A root `require` is fetched by every
+consumer; fable asked for the nested package in the design round
+`20261129-002035-ea41`.
+
+- The root package requires nothing. `dev/` (package `lean-zio-dev`) requires
+  it by path, and `lean-files` and `lean-posix` at pinned commits; it holds the
+  tests (`dev/Tests/`), the rule (`dev/Files.lean`), the check and the hook
+  installer, with a `lake-manifest.json` of its own. The tests' C stays under
+  `c/`, the one directory the file rule admits C in.
+- The root keeps its commands: the test driver is a script that runs
+  `lake -d dev exe tests`, so `.rr2/check` is unchanged; `lake exe pre-commit`,
+  which installed hooks run, is an executable without imports that runs
+  `dev/`'s `files-check`, so no hook has to be installed again. The hook is
+  installed with `lake -d dev exe setup-hooks`.
+- The nested Lake runs git in `dev/`'s dependency checkouts, so `pre-commit`
+  gives it none of git's repository variables and passes the index as
+  `--index`. With an inherited `GIT_INDEX_FILE`, a first run in a worktree
+  failed while checking a dependency out (seen 2026-11-29).
+- `dev/lake-manifest.json` is updated with
+  `lake -d dev update --keep-toolchain`: without the flag Lake writes a
+  `dev/lean-toolchain`, a second toolchain pin.
+- Not chosen for the layout: have lean-files' launcher run another command (a
+  change of another repository, and each installed hook replaced).
+- Cost: the nested Lake workspace keeps its fetched packages, builds and
+  configuration in `dev/.lake/`.

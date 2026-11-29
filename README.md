@@ -23,8 +23,12 @@ Needs the pinned Lean toolchain (`lean-toolchain`) and Zig 0.17.1.
 ```sh
 lake build   # the library
 lake test    # the file check, the Zig tests, the glibc target check and the tests
-lake exe setup-hooks   # the file check as git's pre-commit hook
+lake -d dev exe setup-hooks   # the file check as git's pre-commit hook
 ```
+
+Run them from the repository's root. The package itself requires no Lake
+package; the tests and the file check, with their dependencies, are the nested
+package `dev/`.
 
 rr2 runs `lake test` on each candidate before it integrates it (`.rr2/check`).
 

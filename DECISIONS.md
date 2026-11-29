@@ -36,7 +36,9 @@ The owner's standing rulings, by topic (`AGENTS.md`, Rule 5).
   `lean-zio-http`.
 - 2026-11-29, the agent on item olcxf6, carrying out that rule and
   `docs/decisions/0001-first-api.md` (not the user's words): the exceptions of
-  `Files.lean` are `.gitignore`, `LICENSE`, `lean-toolchain`,
+  `Files.lean` (since item ffgt5u `dev/Files.lean`, with
+  `dev/lake-manifest.json` added as Lake's second record) are `.gitignore`,
+  `LICENSE`, `lean-toolchain`,
   `lake-manifest.json`, `issues/ORDER`, `build.zig`, `build.zig.zon`,
   `zig/src/loop.zig` and `zig/src/loop_test.zig`, each with its reason there; C
   is under `c/`.
@@ -64,6 +66,13 @@ The owner's standing rulings, by topic (`AGENTS.md`, Rule 5).
   than zio's event list holds fails, zio keeps the changes, and every later wait
   fails): include it in the zio fix and offer it upstream. Not chosen: only report it upstream | leave it as
   a documented limit. The fork's record is [docs/forks.md](docs/forks.md).
+
+- 2026-11-29, the owner on item ffgt5u: move the tests' and the file check's
+  dependencies (`lean-posix`, `lean-files`) to a nested package that requires
+  this one, so that consumers do not fetch them. Not chosen: keep the root
+  requires. Recorded in
+  [docs/decisions/0001-first-api.md](docs/decisions/0001-first-api.md), "The
+  nested package".
 
 ## License
 
