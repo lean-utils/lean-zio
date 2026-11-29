@@ -8,7 +8,7 @@ bfl7c4 Offer the tests' C helpers to lean-posix
 
 iieewo Move lean-zio-http to lean-zio
 tmqaar Closing the last watcher of a signal can lose it and leak SIG_IGN to a child
-46ab5k lean-zio: Zig's directories keep the run's check from recording a PASS
+46ab5k lean-zio: Zig's directories and dev/.lake keep the run's check from recording a PASS
 mcrokb zio: arming a descriptor kqueue refuses prints "please file a bug report" to stderr
 csrkdq lean-zio: a failed event carries no errno, against decision 0001
 xq72rk zio: kqueue's mach_port arm reports success for a refused registration
