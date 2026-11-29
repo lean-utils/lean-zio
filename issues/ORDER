@@ -5,7 +5,6 @@ uj5kje lean-zio: a kernel race ends a healthy signal watch as failed emptySignal
 ## Proposed
 
 iieewo Move lean-zio-http to lean-zio
-bfl7c4 Offer the tests' C helpers to lean-posix
 tmqaar Closing the last watcher of a signal can lose it and leak SIG_IGN to a child
 46ab5k lean-zio: Zig's directories keep the run's check from recording a PASS
 mcrokb zio: arming a descriptor kqueue refuses prints "please file a bug report" to stderr
@@ -19,3 +18,5 @@ v3pger lean-zio: dev/.lake too keeps the run's check from recording a PASS
 a6wvye lean-zio: the kernel race behind an empty signal wake is not reported to Apple
 
 ## Needs a decision
+
+bfl7c4 Offer the tests' C helpers to lean-posix
