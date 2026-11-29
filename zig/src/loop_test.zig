@@ -171,3 +171,38 @@ test "pids that name groups are refused" {
     try expectEqual(Status.invalid_argument, loop.lz_watch_exit(f.handle, 0xffff_ffff, &token));
     try f.deinit();
 }
+
+// The check of the zio fork's process wait (docs/forks.md): on the pin before
+// it, the first wait below blocks for ever.
+test "a refused watch of a live child fails without waiting for it" {
+    var f = try Fixture.init();
+    const io = std.testing.io;
+    var child = try std.process.spawn(io, .{ .argv = &.{ "/bin/sh", "-c", "read line; exit 5" }, .stdin = .pipe });
+    defer if (child.id != null) child.kill(io);
+    const pid: u32 = @intCast(child.id.?);
+
+    var token: u64 = 0;
+    try expectEqual(Status.ok, loop.lz_watch_exit(f.handle, pid, &token));
+    // The kernel refuses the queued registration when it is turned into the
+    // deletion of a registration that does not exist.
+    const changes = f.handle.loop.backend.change_buffer.items;
+    const change = &changes[changes.len - 1];
+    try expectEqual(c.EVFILT.PROC, change.filter);
+    try expectEqual(@as(usize, pid), change.ident);
+    change.flags = c.EV.DELETE;
+    // The child's stdin is open, so it cannot have ended.
+    try std.testing.expectEqualSlices(u64, &.{ token, Kind.failed, loop.Failure.unexpected }, try f.poll());
+
+    var again: u64 = 0;
+    try expectEqual(Status.ok, loop.lz_watch_exit(f.handle, pid, &again));
+    child.stdin.?.close(io);
+    child.stdin = null;
+    var ptr: [*]const u64 = undefined;
+    var len: usize = 0;
+    try expectEqual(Status.ok, loop.lz_wait(f.handle, 1, &ptr, &len));
+    try expectEqual(@as(usize, 3), len);
+    try std.testing.expectEqualSlices(u64, &.{ again, Kind.exited }, ptr[0..2]);
+    child.id = null; // the watch reaped it
+    try expectEqual(@as(u64, 5), ptr[2]);
+    try f.deinit();
+}

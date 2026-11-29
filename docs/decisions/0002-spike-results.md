@@ -7,7 +7,8 @@ result below comes from `lake test` on macOS 27.2 (arm64), Zig 0.17.1, zio
 runs are given as seen. They are measurements of one machine and version, not
 guarantees. Item ffk2s2 (2026-11-29) moved the pin to a fork of that commit that
 fixes the first defect below ([forks.md](../forks.md)); point 2 and that defect
-say what changed.
+say what changed. Item 2s7h2t (2026-11-29) moved it to a fork commit that also
+fixes part of the second.
 
 The API stays provisional while a defect under "Defects found in zio" is open.
 
@@ -30,7 +31,7 @@ under `lake test` it otherwise loaded the Lean toolchain's libLLVM and died.
 | 2 | stdin, the `ttyname` device, `/dev/tty` | stdin and the named device work; `/dev/tty` does not (kqueue refuses it) |
 | 3 | A ready descriptor fires when armed | Shown |
 | 4 | Cancel, close and reuse of a descriptor number | Shown |
-| 5 | A child that exits before it is watched, one `waitpid` | Shown, with a defect of zio on paths the test cannot force |
+| 5 | A child that exits before it is watched, one `waitpid` | Shown; it rests on a blocking `waitpid` of zio that can block the loop (below) |
 | 6 | The wake, from another thread; a signal storm and the window size | Shown |
 | 7 | A large paste arrives whole | Shown |
 | 8 | Input served while another PTY stays readable | Shown |
@@ -134,8 +135,9 @@ echo of `cat` took at most 3 to 53 waits.
 
 ## Defects found in zio
 
-Both are in `src/ev/backends/kqueue.zig` at upstream's
-`f8ca47367765b46a0636e3836bc059dcd10630a7`. lean-zio works around neither
+Two defects, both in `src/ev/backends/kqueue.zig` at upstream's
+`f8ca47367765b46a0636e3836bc059dcd10630a7`; the second is fixed in part, so it
+has two entries. lean-zio works around neither
 (`AGENTS.md`: a bug in code we do not own is not worked around locally).
 
 - Fixed in the fork ([forks.md](../forks.md)): `checkCompletion`, `.pipe_poll`
@@ -144,12 +146,30 @@ Both are in `src/ev/backends/kqueue.zig` at upstream's
   Lean as `ready`. It now reaches Lean as `failed`: `systemResources` for
   `ENOMEM` (no test forces it), else `unexpected`; the errno is not carried. The
   same holds for a signal watch's registration, which no test forces to fail.
-- `checkCompletion`, `.process_wait` (lines 1181-1198): any event, `EV_ERROR`
-  included, leads to `waitpid(pid, &status, 0)`. For a child that already ended
-  this delivers the status (point 5 rests on it). A registration that fails for
-  a live child (for example `ENOMEM`) would block the loop's thread until that
-  child ends; `EINTR` there gives `unexpected` and leaves the child unreaped.
-  Read in the source; the test cannot force either.
+- Fixed in the fork ([forks.md](../forks.md)): `checkCompletion`,
+  `.process_wait` (lines 1181-1198) called `waitpid(pid, &status, 0)` on any
+  event, `EV_ERROR` included, so a registration refused for a live child blocked
+  the loop's thread until that child ended; by the source, `EINTR` there gave
+  `unexpected` and left the child unreaped. Now a refusal other than `ESRCH` does
+  not wait: it gives the child's status if there is one; for a process that is no
+  child the watch ends as `failed processNotFound`; else it ends as `failed`,
+  `systemResources` for `ENOMEM` (only the fork's test makes that one, with a
+  constructed event) and `unexpected` for another errno. `zig/src/loop_test.zig`
+  forces such a refusal (`ENOENT`) and hung on the pin before. `EINTR` is now
+  retried; no test forces it.
+- Open: a refusal with `ESRCH` still leads to a blocking `waitpid`. For a child
+  that already ended this delivers the status (point 5 rests on it), but `ESRCH`
+  also comes while a child is still ending: in a C probe (macOS 27.2, outside
+  this repository), of 139 registrations refused with `ESRCH`, 138 were followed
+  by a `waitpid` with `WNOHANG` that found no status. The blocking call then
+  holds the loop's thread until the child has ended. In another probe a child
+  that led a PTY's session, with 100 bytes unread while the parent held a slave,
+  was in state `?Es`: a watch registered then got `ESRCH`, and the child ended
+  only after the master was read. So, by inference (the probe ran no blocking
+  call), a blocking `waitpid` on the thread that reads the master would not
+  return. A watch registered before the child's exit was accepted, and its event
+  came only after that read.
+  No test repeats these probes. `Loop.watchExit`'s contract says when to watch.
 
 ## Choices the spike made
 

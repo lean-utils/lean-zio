@@ -52,6 +52,13 @@ The owner's standing rulings, by topic (`AGENTS.md`, Rule 5).
   and offer it upstream, before rr2-deck relies on the loop. Not chosen: only
   report it upstream and keep the pin | leave it and keep the documented limit.
   The fork's record is [docs/forks.md](docs/forks.md).
+- 2026-11-29, the owner on item 2s7h2t (zio's `ProcessWait` called a blocking
+  `waitpid` on any event of its kqueue backend): fix it in the same zio fork as
+  `PipePoll` and offer it upstream. Not chosen: only report it upstream | leave it
+  and keep the documented limit. The agent's note, not the owner's words: the fix
+  does not cover a refusal with `ESRCH` for a child that is still ending, which
+  stays open ([0002](docs/decisions/0002-spike-results.md), "Defects found in
+  zio"; [forks.md](docs/forks.md)).
 
 ## License
 

@@ -195,10 +195,20 @@ def arm (l : Loop) (fd : UInt32) (direction : Direction) : IO (Except Error Toke
   l.token <$> armRaw l.handle fd (direction == .write)
 
 /-- Waits for the child `pid` to end, also one that ended before this call, and
-reaps it. From this call until the token's `exited` event, nothing else may wait
-for that pid. A canceled token leaves the child unreaped: watch it again. A child
-that leads the session of a pty may not end while its output is unread: read the
-master while waiting for its exit. -/
+reaps it. From this call until `wait` has returned the token's event, nothing
+else may wait for that pid. A canceled token leaves the child unreaped: watch it
+again. So does a `failed` one other than `processNotFound`: the system refused to
+watch a child that has not ended, and `wait` does not wait for it. A pid of a
+living process that is no child is accepted, and ends as `processNotFound` when
+that process ends, or at once if the system refuses to watch it.
+
+A child that leads the session of a pty may not end while its output is unread:
+read the master while waiting for its exit. `watchExit` only queues the watch;
+the next `wait`, blocking or not, installs it in the system. Have it installed
+before such a child can begin to end. A `wait` that tries to install the watch of
+a child that is ending, and has not ended, can block until it ends, also with
+`block := false`; if its end waits for this thread to read the master, that
+`wait` never returns. -/
 def watchExit (l : Loop) (pid : UInt32) : IO (Except Error Token) :=
   l.token <$> watchExitRaw l.handle pid
 

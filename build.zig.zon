@@ -10,8 +10,8 @@
         // each update of zio, recheck what
         // docs/decisions/0002-spike-results.md says rests on its code.
         .zio = .{
-            .url = "git+https://github.com/lean-utils/zio#5ea0f69777cffdeaa23b82a609eaa673db831c63",
-            .hash = "zio-0.20.1-xHbVVCGILwCb2w7LefF3xid6HJj8vXgwVBaMh1wOHqeD",
+            .url = "git+https://github.com/lean-utils/zio#f9f4d731681761d63163756d7306d33e088a2c87",
+            .hash = "zio-0.20.1-xHbVVLWlLwAqDru3pr2-3M7FB5ezlemxx1jyt9f9rI_q",
         },
     },
 }
