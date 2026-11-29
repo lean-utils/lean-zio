@@ -25,6 +25,8 @@ lake test    # the file check, the Zig tests, the glibc target check and the tes
 lake exe setup-hooks   # the file check as git's pre-commit hook
 ```
 
+rr2 runs `lake test` on each candidate before it integrates it (`.rr2/check`).
+
 ## Rules
 
 `AGENTS.md` is the shared policy of

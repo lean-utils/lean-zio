@@ -17,7 +17,10 @@ def rule : LeanFiles.Rule where
     { path := "build.zig", reason := "Zig reads its build from this name: the one library and its test" },
     { path := "build.zig.zon", reason := "Zig reads the zio pin from this name" },
     { path := "zig/src/loop.zig", reason := "the loop on zio, a Zig library" },
-    { path := "zig/src/loop_test.zig", reason := "the loop's test, run by zig build test" }
+    { path := "zig/src/loop_test.zig", reason := "the loop's test, run by zig build test" },
+    { path := ".rr2/check", reason := "the gate rr2 runs at integration: one line naming `lake test`",
+      text := some "#!/usr/bin/env -S lake test --\n" }
   ]
+  executables := [".rr2/check"]
 
 end Files

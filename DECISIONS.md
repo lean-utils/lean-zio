@@ -40,6 +40,10 @@ The owner's standing rulings, by topic (`AGENTS.md`, Rule 5).
   `lake-manifest.json`, `issues/ORDER`, `build.zig`, `build.zig.zon`,
   `zig/src/loop.zig` and `zig/src/loop_test.zig`, each with its reason there; C
   is under `c/`.
+- 2026-11-29, the user, on item q5mhnt: add `.rr2/check`, declaring `lake test`
+  as rr2's check (approved; not chosen: leave the repository without it). The
+  agent's rule in carrying it out, not the user's words: it is an exception of
+  `Files.lean` by exact path, with its whole text and the executable bit.
 
 ## License
 

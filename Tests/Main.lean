@@ -4,7 +4,10 @@ import Files
 
 /-! `lake test`: the file rule, the Zig loop's tests, the check of the build's
 target and the eight points of `docs/decisions/0001-first-api.md`, "What the
-spike must show". With arguments it is a child of one of those tests. -/
+spike must show". It runs without arguments, or with one that holds a `/`: the
+path of the gate file (`.rr2/check`), which the kernel gives its `lake test --`
+line and which is not read. With a child's name it is a child of one of those
+tests. -/
 
 open Tests
 
@@ -68,4 +71,7 @@ def main : List String → IO UInt32
   | ["winch"] => do
     Posix.alarm hangSeconds -- delay: test deadline: the child of point 6's storm
     winchChild
+  | [gate] => do
+    unless gate.contains '/' do fail s!"unknown arguments: {[gate]}"
+    suite
   | args => fail s!"unknown arguments: {args}"
