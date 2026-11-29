@@ -1,7 +1,6 @@
 zio: arming a descriptor kqueue refuses prints "please file a bug report" to stderr
 
-Question: how should a refused PipePoll registration stop logging zio's "unexpected error" warning?
-Options: the fork returns `error.Unexpected` for EINVAL there without the log | the fork adds a dedicated `PipePoll` error without a log | wait for upstream's review of https://github.com/lalinsky/zio/pull/953 and take its choice
+Decided by owner 2026-11-29: the fork adds a dedicated `PipePoll` error without a log. Not chosen: the fork returns `error.Unexpected` for EINVAL there without the log | wait for upstream's review of https://github.com/lalinsky/zio/pull/953 and take its choice.
 
 With the fork pinned at 5ea0f69777cf, arming `/dev/tty` fails the token and
 `lake test` (point 2) prints, once per arm:

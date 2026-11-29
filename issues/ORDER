@@ -15,11 +15,11 @@ ifwf3e Replace lz_wait's one-nanosecond cap with a flush operation in zio
 np7pev A signal's kqueue gets close-on-exec only after it is created
 sawa73 Bring the decision records 0001 and 0002 up to the current zio pin
 xu2roe Check whether wait hands out events before the kernel accepted their cleanup when a poll fails
+mcrokb zio: arming a descriptor kqueue refuses prints "please file a bug report" to stderr
 
 ## Needs a decision
 
 csrkdq lean-zio: a failed event carries no errno, against decision 0001
-mcrokb zio: arming a descriptor kqueue refuses prints "please file a bug report" to stderr
 46ab5k lean-zio: Zig's directories and dev/.lake keep the run's check from recording a PASS
 3qluiv zio: without memory for a longer event list every poll fails
 tmqaar Closing the last watcher of a signal can lose it and leak SIG_IGN to a child
