@@ -8,9 +8,9 @@ bfl7c4 Offer the tests' C helpers to lean-posix
 
 gbgzjx zio: establish whether a poll interrupted by a signal can lose buffered kqueue changes on macOS
 przpmt Tag a lean-zio commit for its consumer and test a build from an outside package
+6v4joj lean-zio: lake test fails in a checkout started from another path's Lake build
 iieewo Move lean-zio-http to lean-zio
 xq72rk zio: kqueue's mach_port arm reports success for a refused registration
-6v4joj lean-zio: lake test fails in a checkout started from another path's Lake build
 ifwf3e Replace lz_wait's one-nanosecond cap with a flush operation in zio
 np7pev A signal's kqueue gets close-on-exec only after it is created
 sawa73 Bring the decision records 0001 and 0002 up to the current zio pin
