@@ -206,3 +206,31 @@ test "a refused watch of a live child fails without waiting for it" {
     try expectEqual(@as(u64, 5), ptr[2]);
     try f.deinit();
 }
+
+// The check of the zio fork's event list (docs/forks.md): on the pin before it,
+// the wait below is `unexpected`, and so is every later one.
+test "more refused watches than zio's event list holds all fail" {
+    var f = try Fixture.init();
+    // One more than the `queue_size` of lz_create. No process has these pids, so
+    // the kernel refuses each registration in the same call.
+    const first_pid = 0x7fff_0000;
+    var tokens: [1025]u64 = undefined;
+    for (&tokens, 0..) |*token, i| {
+        try expectEqual(Status.ok, loop.lz_watch_exit(f.handle, @intCast(first_pid + i), token));
+    }
+    const events = try f.poll();
+    try expectEqual(3 * tokens.len, events.len);
+    var seen: [tokens.len]bool = @splat(false);
+    var at: usize = 0;
+    while (at < events.len) : (at += 3) {
+        const i = std.mem.findScalar(u64, &tokens, events[at]) orelse return error.UnknownToken;
+        try std.testing.expect(!seen[i]);
+        seen[i] = true;
+        try std.testing.expectEqualSlices(u64, &.{ Kind.failed, loop.Failure.process_not_found }, events[at + 1 .. at + 3]);
+    }
+    // The loop still works.
+    const token = try f.arm();
+    try expectEqual(@as(isize, 1), c.write(f.pipe[1], "x", 1));
+    try std.testing.expectEqualSlices(u64, &.{ token, Kind.ready, 0 }, try f.poll());
+    try f.deinit();
+}

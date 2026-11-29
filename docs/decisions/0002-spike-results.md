@@ -8,7 +8,8 @@ runs are given as seen. They are measurements of one machine and version, not
 guarantees. Item ffk2s2 (2026-11-29) moved the pin to a fork of that commit that
 fixes the first defect below ([forks.md](../forks.md)); point 2 and that defect
 say what changed. Item 2s7h2t (2026-11-29) moved it to a fork commit that also
-fixes part of the second.
+fixes part of the second. Item xikfph (2026-11-29) moved it to a fork commit that
+also fixes a third.
 
 The API stays provisional while a defect under "Defects found in zio" is open.
 
@@ -135,9 +136,9 @@ echo of `cat` took at most 3 to 53 waits.
 
 ## Defects found in zio
 
-Two defects, both in `src/ev/backends/kqueue.zig` at upstream's
+Three defects, all in `src/ev/backends/kqueue.zig` at upstream's
 `f8ca47367765b46a0636e3836bc059dcd10630a7`; the second is fixed in part, so it
-has two entries. lean-zio works around neither
+has two entries. lean-zio works around none
 (`AGENTS.md`: a bug in code we do not own is not worked around locally).
 
 - Fixed in the fork ([forks.md](../forks.md)): `checkCompletion`, `.pipe_poll`
@@ -170,6 +171,12 @@ has two entries. lean-zio works around neither
   return. A watch registered before the child's exit was accepted, and its event
   came only after that read.
   No test repeats these probes. `Loop.watchExit`'s contract says when to watch.
+- Fixed in the fork ([forks.md](../forks.md)): `poll` passed every buffered
+  change and an event list of `queue_size` (1024 here) to one `kevent`, which by
+  its contract fails as a whole once more changes fail than the list holds. The
+  changes stayed buffered, so every later `wait` failed. `zig/src/loop_test.zig`
+  watches 1025 pids that no process has and got `unexpected` on the pin before.
+  Now each watch ends as `failed processNotFound`.
 
 ## Choices the spike made
 
@@ -239,8 +246,10 @@ the API stays provisional meanwhile.
   handlers, and its thread cannot create another.
 - After a descriptor with a live token is closed, the token's event may never
   come, or come for another file that got the number.
-- More than 1024 descriptors and pids ready at once are not tested. Neither is
-  a `kevent` call with more than 1024 failing changes, which by `kevent`'s
-  contract fails as a whole; zio then keeps the changes, so every later `wait`
-  would fail the same way.
+- More than 1024 descriptors and pids ready at once are not tested.
+- zio needs memory to make its event list as long as the buffered changes when
+  they are more than 1024. Without it a poll fails before its `kevent` call and
+  keeps the changes: `wait` returns `unexpected` (or hands out the events it had
+  drained), and a later `wait` tries again, with the same result until there is
+  memory. The fork's test forces the failure and the recovery; none does here.
 - Linux is not supported; the glibc target rule is carried and only checked.

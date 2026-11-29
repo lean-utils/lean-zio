@@ -60,6 +60,11 @@ The owner's standing rulings, by topic (`AGENTS.md`, Rule 5).
   stays open ([0002](docs/decisions/0002-spike-results.md), "Defects found in
   zio"; [forks.md](docs/forks.md)).
 
+- 2026-11-29, the owner on item xikfph (a `kevent` call with more failing changes
+  than zio's event list holds fails, zio keeps the changes, and every later wait
+  fails): include it in the zio fix and offer it upstream. Not chosen: only report it upstream | leave it as
+  a documented limit. The fork's record is [docs/forks.md](docs/forks.md).
+
 ## License
 
 - Apache License 2.0, the owner's ruling for their Lean libraries and tools
