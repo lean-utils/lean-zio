@@ -13,6 +13,7 @@ gbgzjx zio: establish whether a poll interrupted by a signal can lose buffered k
 przpmt Tag a lean-zio commit for its consumer and test a build from an outside package
 ifwf3e Replace lz_wait's one-nanosecond cap with a flush operation in zio
 np7pev A signal's kqueue gets close-on-exec only after it is created
+sawa73 Bring the decision records 0001 and 0002 up to the current zio pin
 
 ## Needs a decision
 
