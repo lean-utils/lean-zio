@@ -11,7 +11,6 @@ tmqaar Closing the last watcher of a signal can lose it and leak SIG_IGN to a ch
 mcrokb zio: arming a descriptor kqueue refuses prints "please file a bug report" to stderr
 csrkdq lean-zio: a failed event carries no errno, against decision 0001
 xq72rk zio: kqueue's mach_port arm reports success for a refused registration
-3ielm7 zio: a process watch of a child that is still ending blocks the loop
 gbgzjx zio: a poll interrupted by a signal drops its buffered kqueue changes unchecked on macOS
 3qluiv zio: without memory for a longer event list every poll fails
 v3pger lean-zio: dev/.lake too keeps the run's check from recording a PASS
@@ -19,3 +18,5 @@ v3pger lean-zio: dev/.lake too keeps the run's check from recording a PASS
 a6wvye lean-zio: the kernel race behind an empty signal wake is not reported to Apple
 
 ## Needs a decision
+
+3ielm7 zio: a process watch of a child that is still ending blocks the loop
