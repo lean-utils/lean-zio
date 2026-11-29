@@ -1,5 +1,7 @@
 zio: a process watch of a child that is still ending blocks the loop
 
+Requires: none
+
 Decided by owner 2026-11-29: fix it in the zio fork and offer it upstream, after a test that reproduces the hang; the form (a SIGCHLD watch with WNOHANG, or a waiting thread) follows the probes below and a design round. Not chosen: an own kqueue for process exits in lean-zio | keep the blocking waitpid as a documented limit of watchExit.
 
 Left open by item 2s7h2t, which fixed only refusals other than ESRCH
