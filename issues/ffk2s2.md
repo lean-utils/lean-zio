@@ -1,7 +1,6 @@
 zio: a refused kqueue registration is reported as readiness
 
-Question: should zio's PipePoll be fixed to report a changelist error as a failure with its errno?
-Options: fix it in a zio fork under lean-utils, pin that and offer it upstream, before rr2-deck relies on the loop | only report it upstream and keep today's pin | leave it and keep the documented limit
+Decided by owner 2026-11-29: fix it in a zio fork under lean-utils, pin that and offer it upstream, before rr2-deck relies on the loop. Not chosen: only report it upstream and keep today's pin | leave it and keep the documented limit.
 
 Seen in olcxf6, docs/decisions/0002-spike-results.md, point 2 and "Defects found in zio". At the pin
 f8ca47367765, `src/ev/backends/kqueue.zig` lines 1171-1175 complete a
