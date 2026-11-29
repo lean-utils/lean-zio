@@ -45,6 +45,14 @@ The owner's standing rulings, by topic (`AGENTS.md`, Rule 5).
   agent's rule in carrying it out, not the user's words: it is an exception of
   `Files.lean` by exact path, with its whole text and the executable bit.
 
+## Dependencies
+
+- 2026-11-29, the owner on item ffk2s2 (zio reports a refused kqueue
+  registration as readiness): fix it in a zio fork under `lean-utils`, pin that
+  and offer it upstream, before rr2-deck relies on the loop. Not chosen: only
+  report it upstream and keep the pin | leave it and keep the documented limit.
+  The fork's record is [docs/forks.md](docs/forks.md).
+
 ## License
 
 - Apache License 2.0, the owner's ruling for their Lean libraries and tools

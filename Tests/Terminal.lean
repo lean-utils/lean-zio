@@ -226,13 +226,12 @@ def ttyChild : IO UInt32 := do
   let onNamed ← armRead l named
   expectQuiet "stdin and the named device quiet before input" l
   let onTty ← armRead l tty
-  -- The defect pinned: kqueue refuses the registration and zio calls that ready.
-  expectEvents "/dev/tty reported ready with no input" (← poll l) [.ready onTty]
-  match ← readRaw tty 16 with
-  | .error e => expectEq "the read of /dev/tty with no input" e eagain
-  | .ok b => fail s!"/dev/tty gave {b.size} bytes with no input"
+  -- kqueue refuses the registration, which is the token's failure and not
+  -- readiness: the check of the fork zio is built from (docs/forks.md).
+  expectEvents "the refused read arm of /dev/tty" (← poll l) [.failed onTty .unexpected]
   let onTtyWrite ← armWrite l tty
-  expectEvents "/dev/tty reported writable" (← poll l) [.ready onTtyWrite]
+  expectEvents "the refused write arm of /dev/tty" (← wait l) [.failed onTtyWrite .unexpected]
+  expectQuiet "nothing left of the refused arms" l
   say "armed"
   let mut left := [onStdin, onNamed]
   while !left.isEmpty do
@@ -265,7 +264,7 @@ def point2 : IO Unit := do
   Posix.close master
   Posix.close slave
   Posix.close outRead
-  say "  point 2: stdin (the pty's slave) and the ttyname device: quiet until input, then ready; /dev/tty: reported ready (read and write) with no input, its read says EAGAIN (kqueue refuses it, zio calls that ready: a defect, do not arm /dev/tty)"
+  say "  point 2: stdin (the pty's slave) and the ttyname device: quiet until input, then ready; /dev/tty: kqueue refuses it, and each arm (read and write) ends as failed"
 
 /-! ## Point 7: a large paste into a child -/
 

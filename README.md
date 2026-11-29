@@ -9,9 +9,10 @@ A spike, macOS only: the library `LeanZio` (one loop: readiness of a
 descriptor, a child's exit, signals, a wake from another thread). Its API is
 provisional: it is described in
 [docs/decisions/0001-first-api.md](docs/decisions/0001-first-api.md), and what
-the spike measured, with the limits and two open defects of zio, in
+the spike measured, with the limits and the defects found in zio, in
 [docs/decisions/0002-spike-results.md](docs/decisions/0002-spike-results.md).
-Do not arm `/dev/tty`: it is reported ready when it is not.
+zio is built from a fork ([docs/forks.md](docs/forks.md)). `/dev/tty` cannot be
+watched on macOS: arming it ends in a `failed` event.
 
 The first consumer is rr2-deck.
 

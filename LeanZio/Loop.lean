@@ -99,10 +99,9 @@ inductive Failure where
 
 inductive Event where
   /-- The descriptor is ready in the armed direction, or at its end, or in an
-  error: the next read or write says which. kqueue refuses some descriptors
-  (`/dev/tty`, `/dev/null`), and zio then reports them ready, though their read
-  says `EAGAIN` (a defect, `docs/decisions/0002-spike-results.md`, point 2): do
-  not arm one. -/
+  error: the next read or write says which. A descriptor kqueue refuses to
+  watch (`/dev/tty`, `/dev/null`) is not reported ready: its token ends as
+  `failed`. -/
   | ready (token : Token)
   /-- The child ended and was reaped. -/
   | exited (token : Token) (status : ExitStatus)

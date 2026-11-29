@@ -245,6 +245,9 @@ pub const Handle = struct {
                     }
                 } else |err| switch (err) {
                     error.Canceled => self.push(token, Kind.canceled, 0),
+                    // ENOMEM at the registration, for one; a refusal such as
+                    // EINVAL is `unexpected` (zio's kqueue.zig).
+                    error.SystemResources => self.push(token, Kind.failed, Failure.system_resources),
                     else => self.push(token, Kind.failed, Failure.unexpected),
                 }
             },

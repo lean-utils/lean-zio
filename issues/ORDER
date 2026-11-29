@@ -1,6 +1,5 @@
 ## Next, in order
 
-ffk2s2 zio: a refused kqueue registration is reported as readiness
 2s7h2t zio: ProcessWait calls a blocking waitpid on any event
 xikfph zio: a kevent call that fails keeps its changes, so every later wait fails
 ffgt5u Keep lean-zio's test and check dependencies away from its consumers
@@ -12,5 +11,8 @@ iieewo Move lean-zio-http to lean-zio
 bfl7c4 Offer the tests' C helpers to lean-posix
 tmqaar Closing the last watcher of a signal can lose it and leak SIG_IGN to a child
 46ab5k lean-zio: Zig's directories keep the run's check from recording a PASS
+mcrokb zio: arming a descriptor kqueue refuses prints "please file a bug report" to stderr
+csrkdq lean-zio: a failed event carries no errno, against decision 0001
+xq72rk zio: kqueue's mach_port arm reports success for a refused registration
 
 ## Needs a decision

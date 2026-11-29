@@ -5,13 +5,13 @@
     .fingerprint = 0xc6bcf86a1941c82f,
     .paths = .{ "build.zig", "build.zig.zon", "zig", "c" },
     .dependencies = .{
-        // The pin of lean-zio-http (its zig/build.zig.zon at
-        // c968774fde3a220a1ed156066130f4a66b50f12e). At each update of zio,
-        // recheck what docs/decisions/0002-spike-results.md says rests on its
-        // code.
+        // A fork (docs/forks.md) of the commit lean-zio-http pins (its
+        // zig/build.zig.zon at c968774fde3a220a1ed156066130f4a66b50f12e). At
+        // each update of zio, recheck what
+        // docs/decisions/0002-spike-results.md says rests on its code.
         .zio = .{
-            .url = "git+https://github.com/lalinsky/zio#f8ca47367765b46a0636e3836bc059dcd10630a7",
-            .hash = "zio-0.20.1-xHbVVHJ5LwDFkA-H60i6talbpUANhbMq2ZrtL_FU8ygK",
+            .url = "git+https://github.com/lean-utils/zio#5ea0f69777cffdeaa23b82a609eaa673db831c63",
+            .hash = "zio-0.20.1-xHbVVCGILwCb2w7LefF3xid6HJj8vXgwVBaMh1wOHqeD",
         },
     },
 }

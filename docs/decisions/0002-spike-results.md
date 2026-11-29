@@ -5,10 +5,11 @@
 result below comes from `lake test` on macOS 27.2 (arm64), Zig 0.17.1, zio
 0.20.1 at `f8ca47367765b46a0636e3836bc059dcd10630a7`; counts that vary between
 runs are given as seen. They are measurements of one machine and version, not
-guarantees.
+guarantees. Item ffk2s2 (2026-11-29) moved the pin to a fork of that commit that
+fixes the first defect below ([forks.md](../forks.md)); point 2 and that defect
+say what changed.
 
-The API stays provisional: the two zio defects under "Defects found in zio" are
-open, and what becomes of them is the owner's choice.
+The API stays provisional while a defect under "Defects found in zio" is open.
 
 ## From lean-zio-http
 
@@ -26,7 +27,7 @@ under `lake test` it otherwise loaded the Lean toolchain's libLLVM and died.
 | # | What was to be shown | Result |
 |---|---|---|
 | 1 | Readiness on a PTY master, partial I/O, the slave's close | Shown, with a limit: unread output can be lost at the last close |
-| 2 | stdin, the `ttyname` device, `/dev/tty` | stdin and the named device work; `/dev/tty` does not (zio reports it ready) |
+| 2 | stdin, the `ttyname` device, `/dev/tty` | stdin and the named device work; `/dev/tty` does not (kqueue refuses it) |
 | 3 | A ready descriptor fires when armed | Shown |
 | 4 | Cancel, close and reuse of a descriptor number | Shown |
 | 5 | A child that exits before it is watched, one `waitpid` | Shown, with a defect of zio on paths the test cannot force |
@@ -65,12 +66,13 @@ the child's exit.
 ### 2. The terminal
 
 In a child whose stdin and controlling terminal are a PTY slave, stdin and the
-device `ttyname` names were quiet until input came and then ready. A fresh
-`/dev/tty` was reported ready, to read and to write, with no input, and its
-read said `EAGAIN`: a consumer that re-arms it spins. kqueue refuses the
-registration (`EV_ERROR`, `EINVAL`, seen with a C probe, also for `/dev/null`),
-and zio reports that as readiness (below). The test pins this behaviour, so it
-fails when zio changes. rr2-deck reads stdin, which works.
+device `ttyname` names were quiet until input came and then ready. kqueue
+refuses to watch a fresh `/dev/tty` (`EV_ERROR`, `EINVAL`, seen with a C probe,
+also for `/dev/null`). At the upstream pin zio reported that as readiness, to
+read and to write, with no input, and the read said `EAGAIN`: a consumer that
+re-armed it spun. With the fork each arm ends as `failed unexpected`, and zio
+logs one warning with the errno to stderr ("unexpected error: .INVAL (22)"). The
+test checks the failure. rr2-deck reads stdin, which works.
 
 ### 3. Already ready
 
@@ -132,13 +134,16 @@ echo of `cat` took at most 3 to 53 waits.
 
 ## Defects found in zio
 
-Both are in `src/ev/backends/kqueue.zig` at the pinned commit. lean-zio works
-around neither (`AGENTS.md`: a bug in code we do not own is not worked around
-locally); each is proposed to the owner.
+Both are in `src/ev/backends/kqueue.zig` at upstream's
+`f8ca47367765b46a0636e3836bc059dcd10630a7`. lean-zio works around neither
+(`AGENTS.md`: a bug in code we do not own is not worked around locally).
 
-- `checkCompletion`, `.pipe_poll` (lines 1171-1175): every event completes the
-  poll with success, also a changelist failure (`EV_ERROR`). A refused or
-  failed registration reaches Lean as `ready`, and its errno is lost.
+- Fixed in the fork ([forks.md](../forks.md)): `checkCompletion`, `.pipe_poll`
+  (lines 1171-1175) completed the poll with success on every event, also on a
+  changelist failure (`EV_ERROR`), so a refused or failed registration reached
+  Lean as `ready`. It now reaches Lean as `failed`: `systemResources` for
+  `ENOMEM` (no test forces it), else `unexpected`; the errno is not carried. The
+  same holds for a signal watch's registration, which no test forces to fail.
 - `checkCompletion`, `.process_wait` (lines 1181-1198): any event, `EV_ERROR`
   included, leads to `waitpid(pid, &status, 0)`. For a child that already ended
   this delivers the status (point 5 rests on it). A registration that fails for
@@ -193,6 +198,9 @@ PTYs, `posix_spawn` with a controlling terminal, window sizes and `kill`.
   with test C.
 
 ## `/dev/tty` and the zio fix
+
+The owner decided on 2026-11-29 to fix it in a fork of zio and offer the fix
+upstream (item ffk2s2, [forks.md](../forks.md)). What was known before that:
 
 Models of the same round: all three chose no local probe at `arm` (A) and a fix
 of zio. sol would hold back general readiness of descriptors until `EV_ERROR` is
