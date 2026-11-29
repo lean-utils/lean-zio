@@ -1,7 +1,6 @@
 lean-zio: a kernel race ends a healthy signal watch as failed emptySignal
 
-Question: what should the loop do with a signal watch that wakes with no arrival?
-Options: complete nothing: arm the watch again inside the loop under the same token and remove Failure.emptySignal | report it as an event of its own, not a failed one | keep failed emptySignal as now documented | register the signal in the loop's own kqueue through a new operation in the zio fork
+Decided by owner 2026-11-29: complete nothing: arm the watch again inside the loop under the same token and remove Failure.emptySignal. Not chosen: report it as an event of its own, not a failed one | keep failed emptySignal as now documented | register the signal in the loop's own kqueue through a new operation in the zio fork.
 
 Found by item tukihn: docs/decisions/0002-spike-results.md, "A signal watch with no arrival". The wake is consistent with an XNU race and no watched arrival is behind it (read in the source of xnu-12377.121.6; the counts of a probe on xnu-13432 add up to the signals sent). A consumer that treats `failed` as final stops watching the signal.
 
