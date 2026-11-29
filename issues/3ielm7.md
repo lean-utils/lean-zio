@@ -1,7 +1,7 @@
 zio: a process watch of a child that is still ending blocks the loop
 
 Question: how should a ProcessWait registration refused with ESRCH, for a child whose status is not there yet, end without blocking the loop's thread?
-Options: in the zio fork, keep the wait pending on a SIGCHLD watch of the loop and take the status with WNOHANG, offered upstream | in the zio fork, wait on another thread | keep the blocking waitpid as a documented limit of watchExit
+Options: fix it in the zio fork and offer it upstream, after a test that reproduces the hang; the form (a SIGCHLD watch with WNOHANG, or a waiting thread) follows the probes below and a design round | an own kqueue for process exits in lean-zio | keep the blocking waitpid as a documented limit of watchExit
 
 Left open by item 2s7h2t, which fixed only refusals other than ESRCH
 (lean-zio commit a7d1f22530a98bd922ff00de37a02e50427e435b, zio fork commit
