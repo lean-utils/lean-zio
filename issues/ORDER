@@ -1,5 +1,6 @@
 ## Next, in order
 
+3ielm7 zio: a process watch of a child that is still ending blocks the loop
 uj5kje lean-zio: a kernel race ends a healthy signal watch as failed emptySignal
 bfl7c4 Offer the tests' C helpers to lean-posix
 
@@ -18,5 +19,3 @@ v3pger lean-zio: dev/.lake too keeps the run's check from recording a PASS
 a6wvye lean-zio: the kernel race behind an empty signal wake is not reported to Apple
 
 ## Needs a decision
-
-3ielm7 zio: a process watch of a child that is still ending blocks the loop
