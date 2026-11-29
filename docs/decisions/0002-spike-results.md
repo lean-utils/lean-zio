@@ -1,0 +1,218 @@
+# The spike on macOS: results, choices and limits
+
+2026-11-29, queue item olcxf6. This record answers the eight points of
+[0001-first-api.md](0001-first-api.md), "What the spike must show". Every
+result below comes from `lake test` on macOS 27.2 (arm64), Zig 0.17.1, zio
+0.20.1 at `f8ca47367765b46a0636e3836bc059dcd10630a7`; counts that vary between
+runs are given as seen. They are measurements of one machine and version, not
+guarantees.
+
+The API stays provisional: the two zio defects under "Defects found in zio" are
+open, and what becomes of them is the owner's choice.
+
+## From lean-zio-http
+
+Copied and adapted from commit
+`c968774fde3a220a1ed156066130f4a66b50f12e` of
+<https://github.com/lean-utils/lean-zio-http>, which is not changed: the
+`extern_lib` recipe with its traced inputs and glibc rule (and the check of
+that rule, `lake script run target-check`), the zio pin, a `build.zig` reduced
+to one library and its test, and the pattern of a C file for `lean.h`'s inline
+functions. One addition: `zig` is run without `DYLD_LIBRARY_PATH`, because
+under `lake test` it otherwise loaded the Lean toolchain's libLLVM and died.
+
+## The eight points
+
+| # | What was to be shown | Result |
+|---|---|---|
+| 1 | Readiness on a PTY master, partial I/O, the slave's close | Shown, with a limit: unread output can be lost at the last close |
+| 2 | stdin, the `ttyname` device, `/dev/tty` | stdin and the named device work; `/dev/tty` does not (zio reports it ready) |
+| 3 | A ready descriptor fires when armed | Shown |
+| 4 | Cancel, close and reuse of a descriptor number | Shown |
+| 5 | A child that exits before it is watched, one `waitpid` | Shown, with a defect of zio on paths the test cannot force |
+| 6 | The wake, from another thread; a signal storm and the window size | Shown |
+| 7 | A large paste arrives whole | Shown |
+| 8 | Input served while another PTY stays readable | Shown |
+
+### 1. PTY readiness, partial I/O, the slave's close
+
+- Write: 50 times the master was filled until a write took nothing; each fill
+  took 1022 bytes, no write readiness came while it was full, readiness came
+  after the slave read, and all 51100 bytes arrived in order.
+- Read: of 100000 bytes, 500 short reads of 7 bytes that left data were each
+  followed by immediate readiness; everything arrived in order.
+- Close after the output was read: readiness, then a read of 0 bytes. A new arm
+  is ready again at once; without an arm there is no event, so nothing spins
+  unless the program re-arms a descriptor at its end.
+- Close with unread output (100 bytes), when the closing process holds the last
+  slave descriptor:
+  - a child writes and exits while the master reads at once: whole in 20 of 20;
+  - the master reads only after the child is gone: 0 bytes (3 of 3);
+  - the parent closes its own non-blocking slave: 0 bytes.
+
+  What was read was always a prefix of the output, followed by the end.
+- While the parent keeps a slave descriptor open, the 100 bytes were still
+  there after a child without a controlling terminal had gone.
+- A child that leads the session of the PTY did not end while its output was
+  unread: in one run of this spike a test that waited for its end, in a
+  blocking `waitid` and not through the loop, before reading hung for over four
+  minutes, the child in state `E`, until the test was ended. Read while its end is awaited, all 100 bytes arrived. The hang is
+  one observation and no test repeats it.
+
+For a consumer: read a PTY master all the time, including while waiting for
+the child's exit.
+
+### 2. The terminal
+
+In a child whose stdin and controlling terminal are a PTY slave, stdin and the
+device `ttyname` names were quiet until input came and then ready. A fresh
+`/dev/tty` was reported ready, to read and to write, with no input, and its
+read said `EAGAIN`: a consumer that re-arms it spins. kqueue refuses the
+registration (`EV_ERROR`, `EINVAL`, seen with a C probe, also for `/dev/null`),
+and zio reports that as readiness (below). The test pins this behaviour, so it
+fails when zio changes. rr2-deck reads stdin, which works.
+
+### 3. Already ready
+
+A writable pipe, a readable pipe and a readable PTY master each fired in the
+first non-blocking `wait` after the arm, 100 times.
+
+### 4. Cancel, close, reuse
+
+1000 rounds of arm, cancel, close and reuse, with the descriptor number reused
+1999 times: each old arm ended in exactly one `canceled` event, and no event
+reached a new token. Then 50 rounds of 100 arms (a third canceled with nothing
+written, a third written, a third written and then canceled): one event each.
+A completion finishes only inside `wait`, so a cancel before the next `wait`
+won in every round, although the contract allows the arm's own event instead.
+
+### 5. A child that exits first
+
+200 `posix_spawn` children that had ended before the watch (checked with
+`waitid` and `WNOWAIT`) gave their status in the first `wait`. 200 watched while
+ending, 50 at once and a killed one gave theirs. Of 200 watches canceled at
+once, 200 ended `canceled` and a second watch gave the status. 200 watches
+registered while the child ran and canceled after it had ended all ended
+`canceled` and a second watch gave the status.
+No child was left to `waitpid`; watching a reaped pid gave `failed processNotFound`. zio's
+`waitpid` is the only reaping call on a watched pid.
+
+### 6. Wake and signals
+
+- A wake before a `wait` is reported by it (two wakes are one event). Of 20000
+  publish-and-wake steps from another thread, the owner saw 3 to 62 `woken`
+  events over the runs, the last count always among them; 2000 ping-pong wakes
+  lost none. 2000 pairs of wakes sent back to back left no `wait` blocked; that
+  shows a lost second wake only when the owner read the count between the two,
+  which no test forces. Whether a given
+  wake met a blocked `wait` or came between two was not measured. A thread with
+  a loop of its own woke another's. Another thread gets `wrongThread`; after `close`, `closed`.
+- `SIGUSR1` (default action: terminate) was reported; arrivals between watches
+  are one event at the next watch; two loops on two threads each saw it.
+- 20 storms of 500 size changes of a child's controlling terminal: the last size
+  the child read after its signal events was the last one set, every time,
+  after 1 to 227 events.
+- Three times in about seventeen runs of the suite a `SIGWINCH` watch woke and
+  had no arrival to take: `failed emptySignal`. The cause is not established.
+  The program watches the signal again; in the two runs where the test did so,
+  the last size still came. (The first time the test did not expect the event and
+  failed.) The size the child reads checks the state, not that each arrival was
+  delivered.
+
+### 7. A large paste
+
+4194304 bytes written through a raw PTY into `/usr/bin/head` arrived whole and
+in order, in about 4105 writes, all but one partial.
+
+### 8. Input beside a flood
+
+With another master kept readable (ready beside the input in 184 to 200 of 200
+waits), the input's readiness was in the first `wait` 200 of 200 times. The
+echo of `cat` took at most 3 to 53 waits.
+
+## Defects found in zio
+
+Both are in `src/ev/backends/kqueue.zig` at the pinned commit. lean-zio works
+around neither (`AGENTS.md`: a bug in code we do not own is not worked around
+locally); each is proposed to the owner.
+
+- `checkCompletion`, `.pipe_poll` (lines 1171-1175): every event completes the
+  poll with success, also a changelist failure (`EV_ERROR`). A refused or
+  failed registration reaches Lean as `ready`, and its errno is lost.
+- `checkCompletion`, `.process_wait` (lines 1181-1198): any event, `EV_ERROR`
+  included, leads to `waitpid(pid, &status, 0)`. For a child that already ended
+  this delivers the status (point 5 rests on it). A registration that fails for
+  a live child (for example `ENOMEM`) would block the loop's thread until that
+  child ends; `EINTR` there gives `unexpected` and leaves the child unreaped.
+  Read in the source; the test cannot force either.
+
+## Choices the spike made
+
+0001 left open how signals are received; the rest are choices the code needed.
+The design was reviewed before the code (consult round
+`20261129-002035-ea41`: sol, hydrogen, fable).
+
+- Signals: one private kqueue per watched signal with an `EVFILT_SIGNAL`
+  registration (`EV_CLEAR`), polled like a descriptor. An arrival between two
+  watches stays in that queue. No handler calls into the loop.
+- A watched signal whose default action would end the process gets a handler
+  that does nothing, counted over the process's loops. Closing the last watcher
+  sets `SIG_IGN` and then the default: `SIG_DFL` alone let an arrival not yet
+  delivered kill the test process (`zig build test` pins this with a blocked,
+  pending signal). Each new watching loop looks at the disposition again.
+- `wait` polls until two polls in a row finish nothing. zio hands its buffered
+  kqueue changes to the next `kevent` call, and a call in which a change fails
+  returned those errors without the events that were ready (seen in point 3).
+  A poll that fails after events were drained hands them out and not the error,
+  which is reported only if a later `wait` meets it with nothing drained; no
+  test forces that path.
+- A waker is made by the loop's thread (`Loop.waker` is checked like every
+  entry); any thread uses it.
+- One loop per thread (`Error.loopExists`): zio asserts it in Debug builds.
+- `Event.failed` carries no errno, against 0001's "keeps the errno": zio gives
+  a closed error set there. `Error.system` keeps the errno of the binding's own
+  calls.
+- macOS only: `zig/src/loop.zig` does not compile elsewhere.
+
+## The tests' dependency on lean-posix
+
+Decided 2026-11-29 by the agent on item olcxf6 and the models. The tests need
+PTYs, `posix_spawn` with a controlling terminal, window sizes and `kill`.
+
+- Options: (A) require `lean-posix` at a pinned, tagged commit, used by the
+  tests only; (B) no new dependency, and the same functions written again in the
+  test's C.
+- Votes: sol A; fable A, asking that the owner amend 0001 and that the tests sit
+  in a nested package that requires this one and `lean-posix`; hydrogen A,
+  noting that consumers fetch a root `require`.
+- Chosen: A. `LeanZio` imports nothing of it; `c/test_support.c` binds only what
+  `lean-posix` lacks. It is the owner's own library, so it adds no outside
+  trust. This section is the record of the dependency; the nested package, which
+  would keep consumers from fetching it, is proposed to the owner.
+- To undo: revert the commit that adds this record, or replace the `require`
+  with test C.
+
+## `/dev/tty` and the zio fix
+
+Models of the same round: all three chose no local probe at `arm` (A) and a fix
+of zio. sol would hold back general readiness of descriptors until `EV_ERROR` is
+told apart, and fable would have the fix block the spike's exit, with a test of
+the wanted behaviour. The spike records the defect and pins today's behaviour
+instead; whether the fix comes before any consumer is the owner's choice, and
+the API stays provisional meanwhile.
+
+## Other limits
+
+- An arrival of a watched signal that comes while the last watching loop closes
+  is discarded, also a `SIGTERM`; a child that another thread spawns in that
+  moment inherits the signal ignored. Code outside the loop that changes the
+  disposition while a loop starts or stops watching races with it.
+- A loop dropped without `close` keeps its memory, descriptors and signal
+  handlers, and its thread cannot create another.
+- After a descriptor with a live token is closed, the token's event may never
+  come, or come for another file that got the number.
+- More than 1024 descriptors and pids ready at once are not tested. Neither is
+  a `kevent` call with more than 1024 failing changes, which by `kevent`'s
+  contract fails as a whole; zio then keeps the changes, so every later `wait`
+  would fail the same way.
+- Linux is not supported; the glibc target rule is carried and only checked.

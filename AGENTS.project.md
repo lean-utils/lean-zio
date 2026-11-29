@@ -19,11 +19,28 @@ nothing here repeats them.
 
 ## Status
 
-No code yet. The first consumer is rr2-deck. The first API is described,
-provisionally, in `docs/decisions/0001-first-api.md`.
+A spike on macOS. The API is provisional (`docs/decisions/0001-first-api.md`);
+the measurements, limits and open defects are in
+`docs/decisions/0002-spike-results.md`. The first consumer is rr2-deck. At each
+update of the zio pin, recheck that record's findings.
 
 ## Architecture map
 
-None yet. Each module's responsibility, interface and allowed dependencies,
-the trust assumptions, the owned persistent data and the verification
-commands are recorded here as they appear.
+| Module | Responsibility and interface | May depend on |
+|---|---|---|
+| `LeanZio/Loop.lean` (root `LeanZio.lean`) | The public API; each declaration's doc comment is its contract | `c/glue.c` through `@[extern]`; no Lean package |
+| `c/glue.c` | Lean objects around the C ABI of the loop; no policy | `lean.h`, the `lz_*` exports |
+| `zig/src/loop.zig` | The loop: slots and tokens, thread ownership, signals, waker; calls no Lean code | zio (`zio.ev`), libc |
+| `build.zig`, `lakefile.lean` | The static library `leanzio` and its traced build | Zig, Lake |
+| `Tests/`, `c/test_support.c` | `lake test` | `LeanZio`, `lean-posix` (tests only) |
+| `Files.lean`, `PreCommit.lean`, `SetupHooks.lean` | The file-type rule and its hook | `lean-files` |
+
+Trust assumptions, none of them proved: macOS's kqueue, signals and PTYs behave
+as measured; zio's `zio.ev` keeps one completion per arm and reaps with
+`waitpid`; the C and Zig code is memory safe; the program is the only reaper of
+a watched pid and keeps an armed descriptor open. The signal dispositions of
+the process are shared with its other code.
+
+Owned persistent data: none.
+
+Verification: `lake build` and `lake test`.

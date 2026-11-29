@@ -1,10 +1,17 @@
 ## Next, in order
 
-olcxf6 lean-zio spike on macOS: build the first API and answer its eight points
-
 ## Proposed
 
 zeek3e Decide whether the file check lives in a sub-package, so that consumers do not fetch lean-files
 iieewo Move lean-zio-http to lean-zio
+tukihn A signal watch sometimes wakes with no signal to take
+bfl7c4 Offer the tests' C helpers to lean-posix
+izrpgy Install the file-check hook in lean-zio's main checkout
+q5mhnt Declare lake test as lean-zio's rr2 check
+tmqaar Closing the last watcher of a signal can lose it and leak SIG_IGN to a child
+ffgt5u Keep lean-zio's test and check dependencies away from its consumers
+xikfph zio: a kevent call that fails keeps its changes, so every later wait fails
+ffk2s2 zio: a refused kqueue registration is reported as readiness
+2s7h2t zio: ProcessWait calls a blocking waitpid on any event
 
 ## Needs a decision

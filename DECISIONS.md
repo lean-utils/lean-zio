@@ -34,6 +34,12 @@ The owner's standing rulings, by topic (`AGENTS.md`, Rule 5).
   (the choice above). The agent's rule in carrying it out, not the user's
   words: Zig files are admitted by exact path with a reason each, as in
   `lean-zio-http`.
+- 2026-11-29, the agent on item olcxf6, carrying out that rule and
+  `docs/decisions/0001-first-api.md` (not the user's words): the exceptions of
+  `Files.lean` are `.gitignore`, `LICENSE`, `lean-toolchain`,
+  `lake-manifest.json`, `issues/ORDER`, `build.zig`, `build.zig.zon`,
+  `zig/src/loop.zig` and `zig/src/loop_test.zig`, each with its reason there; C
+  is under `c/`.
 
 ## License
 

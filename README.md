@@ -5,10 +5,25 @@ Zig library, for programs where Lean owns the loop and waits for events.
 
 ## Status
 
-No code yet. The first API is described, provisionally, in
-[docs/decisions/0001-first-api.md](docs/decisions/0001-first-api.md). The repository holds its
-license, its rules for agents and the pinned Lean toolchain
-(`lean-toolchain`).
+A spike, macOS only: the library `LeanZio` (one loop: readiness of a
+descriptor, a child's exit, signals, a wake from another thread). Its API is
+provisional: it is described in
+[docs/decisions/0001-first-api.md](docs/decisions/0001-first-api.md), and what
+the spike measured, with the limits and two open defects of zio, in
+[docs/decisions/0002-spike-results.md](docs/decisions/0002-spike-results.md).
+Do not arm `/dev/tty`: it is reported ready when it is not.
+
+The first consumer is rr2-deck.
+
+## Build
+
+Needs the pinned Lean toolchain (`lean-toolchain`) and Zig 0.17.1.
+
+```sh
+lake build   # the library
+lake test    # the file check, the Zig tests, the glibc target check and the tests
+lake exe setup-hooks   # the file check as git's pre-commit hook
+```
 
 ## Rules
 
