@@ -18,7 +18,6 @@ xu2roe Check whether wait hands out events before the kernel accepted their clea
 
 ## Needs a decision
 
-v3pger lean-zio: dev/.lake too keeps the run's check from recording a PASS
 csrkdq lean-zio: a failed event carries no errno, against decision 0001
 mcrokb zio: arming a descriptor kqueue refuses prints "please file a bug report" to stderr
 46ab5k lean-zio: Zig's directories and dev/.lake keep the run's check from recording a PASS
