@@ -1,6 +1,7 @@
 ## Next, in order
 
 q5mhnt Declare lake test as lean-zio's rr2 check
+izrpgy Install the file-check hook in lean-zio's main checkout
 
 ## Proposed
 
@@ -15,5 +16,3 @@ ffk2s2 zio: a refused kqueue registration is reported as readiness
 2s7h2t zio: ProcessWait calls a blocking waitpid on any event
 
 ## Needs a decision
-
-izrpgy Install the file-check hook in lean-zio's main checkout
