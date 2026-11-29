@@ -10,7 +10,6 @@ iieewo Move lean-zio-http to lean-zio
 tmqaar Closing the last watcher of a signal can lose it and leak SIG_IGN to a child
 xq72rk zio: kqueue's mach_port arm reports success for a refused registration
 gbgzjx zio: establish whether a poll interrupted by a signal can lose buffered kqueue changes on macOS
-3qluiv zio: without memory for a longer event list every poll fails
 6v4joj lean-zio: lake test fails in a checkout started from another path's Lake build
 a6wvye lean-zio: the kernel race behind an empty signal wake is not reported to Apple
 
@@ -20,3 +19,4 @@ v3pger lean-zio: dev/.lake too keeps the run's check from recording a PASS
 csrkdq lean-zio: a failed event carries no errno, against decision 0001
 mcrokb zio: arming a descriptor kqueue refuses prints "please file a bug report" to stderr
 46ab5k lean-zio: Zig's directories and dev/.lake keep the run's check from recording a PASS
+3qluiv zio: without memory for a longer event list every poll fails
