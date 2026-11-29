@@ -44,4 +44,4 @@ the process are shared with its other code.
 Owned persistent data: none.
 
 Verification: `lake build` and `lake test`. rr2's gate (`.rr2/check`) is
-`lake test`; only the owner approves a change of it.
+`lake test`; rr2 refuses a branch that changes it without the owner's approval.

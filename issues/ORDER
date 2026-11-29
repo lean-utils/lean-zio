@@ -1,6 +1,5 @@
 ## Next, in order
 
-q5mhnt Declare lake test as lean-zio's rr2 check
 izrpgy Install the file-check hook in lean-zio's main checkout
 ffk2s2 zio: a refused kqueue registration is reported as readiness
 2s7h2t zio: ProcessWait calls a blocking waitpid on any event
@@ -13,5 +12,6 @@ tukihn A signal watch sometimes wakes with no signal to take
 iieewo Move lean-zio-http to lean-zio
 bfl7c4 Offer the tests' C helpers to lean-posix
 tmqaar Closing the last watcher of a signal can lose it and leak SIG_IGN to a child
+46ab5k lean-zio: Zig's directories keep the run's check from recording a PASS
 
 ## Needs a decision

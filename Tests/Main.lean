@@ -4,10 +4,10 @@ import Files
 
 /-! `lake test`: the file rule, the Zig loop's tests, the check of the build's
 target and the eight points of `docs/decisions/0001-first-api.md`, "What the
-spike must show". It runs without arguments, or with one that holds a `/`: the
-path of the gate file (`.rr2/check`), which the kernel gives its `lake test --`
-line and which is not read. With a child's name it is a child of one of those
-tests. -/
+spike must show". The suite runs without arguments, or with one that holds a
+`/`, which is not read: the `lake test --` line of `.rr2/check` is given the path
+of the file executed (`.rr2/check`, or rr2's copy of it). With a child's name
+the program is a child of one of those tests. -/
 
 open Tests
 
