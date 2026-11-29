@@ -1,6 +1,5 @@
 ## Next, in order
 
-izrpgy Install the file-check hook in lean-zio's main checkout
 ffk2s2 zio: a refused kqueue registration is reported as readiness
 2s7h2t zio: ProcessWait calls a blocking waitpid on any event
 xikfph zio: a kevent call that fails keeps its changes, so every later wait fails
