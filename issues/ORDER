@@ -15,5 +15,3 @@ bfl7c4 Offer the tests' C helpers to lean-posix
 tmqaar Closing the last watcher of a signal can lose it and leak SIG_IGN to a child
 
 ## Needs a decision
-
-zeek3e Decide whether the file check lives in a sub-package, so that consumers do not fetch lean-files
