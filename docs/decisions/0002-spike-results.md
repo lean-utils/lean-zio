@@ -117,11 +117,73 @@ No child was left to `waitpid`; watching a reaped pid gave `failed processNotFou
   the child read after its signal events was the last one set, every time,
   after 1 to 227 events.
 - Three times in about seventeen runs of the suite a `SIGWINCH` watch woke and
-  had no arrival to take: `failed emptySignal`. The cause is not established.
-  The program watches the signal again; in the two runs where the test did so,
-  the last size still came. (The first time the test did not expect the event and
-  failed.) The size the child reads checks the state, not that each arrival was
-  delivered.
+  had no arrival to take: `failed emptySignal`. The program watches the signal
+  again; in the two runs where the test did so, the last size still came. (The
+  first time the test did not expect the event and failed.) The size the child
+  reads checks the state, not that each arrival was delivered. What it is
+  consistent with is below (item tukihn).
+
+#### A signal watch with no arrival
+
+Queue item tukihn, 2026-11-29, macOS 27.2 (build 26B123, kernel
+`xnu-13432.41.4`), Zig and zio as above with the fork's pin. The measurements
+are consistent with a race in the kernel between a signal being posted and the
+loop taking the watched signal's arrivals, read in Apple's source below; no
+trace of the kernel observed it. The measurements used code that is not in the
+repository.
+
+Measured:
+
+- The storm of point 6, run 60 times (1200 storms), with the loop and zio
+  patched to print, at each empty drain, the event zio got for the signal's
+  queue and what the drain before it took. 5 empty drains. In each, the event
+  was `EVFILT_READ` with flags `0x5` (`EV_ADD`, `EV_ENABLE`; no `EV_ERROR`, no
+  `EV_EOF`) and `data` 1, one entry pending in the signal's queue; the drain
+  before it was not empty, had flags `0x21` (`EV_ADD`, `EV_CLEAR`) and took 5 or
+  6 arrivals.
+- A C probe without zio or Lean: one kqueue with `EVFILT_SIGNAL` and `EV_CLEAR`,
+  watched through `EVFILT_READ` by another, a child sending 2000000 `SIGWINCH`,
+  5 runs. 62 empty drains beside 5937194 that took arrivals. No outer event had
+  `EV_ERROR`, `EV_EOF` or `data` other than 1; no empty drain followed another;
+  the drain before an empty one took 1 arrival 3 times, 2 40 times and more 19
+  times. A signal sent after the storm was reported in each run.
+- The same probe, also adding up the counts its drains took, 5 more runs: each
+  sum was 2000000, the number sent, with 327 empty drains in all (no arrival
+  lost or counted twice in the total). Again no empty drain followed another,
+  and every outer event was as above.
+
+The mechanism, read in Apple's source of `xnu-12377.121.6`
+(<https://github.com/apple-oss-distributions/xnu> at
+`ac9718fb1af618d5ce8678d0dc6e8a58f252216f`, the newest tag found there; the
+source of the kernel measured was not found there):
+
+1. `knote_process` (`bsd/kern/kern_event.c`) takes the signal's entry off the
+   queue, marks it inactive and suppressed (`knote_suppress`), releases the
+   queue's lock and calls `filt_signalprocess` (`bsd/kern/kern_sig.c`).
+2. A signal posted then (`proc_knote`, which holds the process's list lock)
+   reaches `filt_signal`, which adds to the entry's count if it is the watched
+   signal and, for any signal, calls the entry active while the count is not 0.
+   `knote_post` then marks it active (`knote_activate`); a suppressed entry is
+   not queued (`knote_enqueue`).
+3. `filt_signalprocess`, which takes the same list lock, takes the whole count,
+   an arrival of step 2 included.
+4. `EV_CLEAR` does not mark the entry active again, but the mark of step 2
+   stays, and `kqfile_end_processing` queues the entry (`knote_unsuppress`) with
+   a count of 0.
+5. The queue is now readable, so the loop's next watch completes; the drain
+   finds the count 0, returns nothing and leaves the entry, inactive since step
+   1 of this drain, off the queue.
+
+By this reading: the signal of step 2 may be another one than the watched; a
+watched arrival of step 2 was taken by that drain, which gave a `signal` event;
+a later arrival queues the entry again; and watching again does not spin on this
+cause. A refused registration of the signal's queue is another event since
+ffk2s2 (`failed`, `unexpected` or `systemResources`). By the same source, not
+measured, a program that polled the kqueue holding the signal's filter itself
+would get no event from step 5; the empty drain reaches the loop because it
+watches that queue from its own.
+
+Nothing in the loop changed. What the loop should do with such a wake is open.
 
 ### 7. A large paste
 

@@ -1,7 +1,5 @@
 ## Next, in order
 
-tukihn A signal watch sometimes wakes with no signal to take
-
 ## Proposed
 
 iieewo Move lean-zio-http to lean-zio
@@ -15,5 +13,8 @@ xq72rk zio: kqueue's mach_port arm reports success for a refused registration
 gbgzjx zio: a poll interrupted by a signal drops its buffered kqueue changes unchecked on macOS
 3qluiv zio: without memory for a longer event list every poll fails
 v3pger lean-zio: dev/.lake too keeps the run's check from recording a PASS
+uj5kje lean-zio: a kernel race ends a healthy signal watch as failed emptySignal
+6v4joj lean-zio: lake test fails in a checkout started from another path's Lake build
+a6wvye lean-zio: the kernel race behind an empty signal wake is not reported to Apple
 
 ## Needs a decision

@@ -92,8 +92,15 @@ inductive Failure where
   | systemResources
   | unexpected
   /-- A signal watch woke and there was no arrival to take. Seen under a storm
-  of `SIGWINCH`, cause not established. It does not end the signal's watching: a
-  program that wants the signal watches it again. -/
+  of `SIGWINCH`. It is consistent with a race in macOS's kernel: a signal posted
+  to the process while the loop takes the watched signal's arrivals can leave the
+  watch's queue marked ready with nothing in it
+  (`docs/decisions/0002-spike-results.md`, "A signal watch with no arrival"). By
+  that reading no arrival of the watched signal is behind such a wake: each was
+  counted by an earlier `signal` event or wakes a later watch. The token ends,
+  but the signal's watching has not failed: a program that wants the signal
+  watches it again. Measured on one kernel and read in the source of an earlier
+  one; Apple guarantees none of it. -/
   | emptySignal
   deriving DecidableEq, Repr
 
