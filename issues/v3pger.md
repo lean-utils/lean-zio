@@ -1,7 +1,7 @@
 lean-zio: dev/.lake too keeps the run's check from recording a PASS
 
-Question: should rr2's clean-tree test admit an ignored `.lake/` directory below the repository's root, so that lean-zio's `dev/.lake` does not keep an agent's check from recording a PASS?
-Options: change rr2 to admit ignored `.lake/` directories at any depth | leave it: only integration records a PASS
+Question: should this item be merged into item 46ab5k, which now holds its content?
+Options: merge it into item 46ab5k | keep it separate
 
 Item ffgt5u moved lean-zio's tests and file check into the nested package `dev/`,
 whose Lake workspace writes `dev/.lake/`. rr2's `cleanHead` (`Rr2/Passes.lean`,
