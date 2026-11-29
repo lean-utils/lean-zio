@@ -1,5 +1,7 @@
 lean-zio: lake test fails in a checkout started from another path's Lake build
 
+Requires: none
+
 The test script spawns the suite with `cwd := some __dir__` (`lakefile.lean:151`). `__dir__` is fixed when the lakefile is elaborated and stored in `.lake/config/0/lakefile.olean`. Lake reused that file in a checkout at another path (its trace holds the configuration's hash, not the path), so the script spawned in the old directory.
 
 Seen in item tukihn's run at e2cd803, in the worktree `lean-zio-rr2-tukihn`:
