@@ -11,8 +11,9 @@ ffgt5u Keep lean-zio's test and check dependencies away from its consumers
 
 zeek3e Decide whether the file check lives in a sub-package, so that consumers do not fetch lean-files
 iieewo Move lean-zio-http to lean-zio
-tukihn A signal watch sometimes wakes with no signal to take
 bfl7c4 Offer the tests' C helpers to lean-posix
 tmqaar Closing the last watcher of a signal can lose it and leak SIG_IGN to a child
 
 ## Needs a decision
+
+tukihn A signal watch sometimes wakes with no signal to take
