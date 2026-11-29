@@ -1,6 +1,7 @@
 ## Next, in order
 
 uj5kje lean-zio: a kernel race ends a healthy signal watch as failed emptySignal
+bfl7c4 Offer the tests' C helpers to lean-posix
 
 ## Proposed
 
@@ -18,5 +19,3 @@ v3pger lean-zio: dev/.lake too keeps the run's check from recording a PASS
 a6wvye lean-zio: the kernel race behind an empty signal wake is not reported to Apple
 
 ## Needs a decision
-
-bfl7c4 Offer the tests' C helpers to lean-posix
