@@ -6,9 +6,9 @@ bfl7c4 Offer the tests' C helpers to lean-posix
 
 ## Proposed
 
+gbgzjx zio: establish whether a poll interrupted by a signal can lose buffered kqueue changes on macOS
 iieewo Move lean-zio-http to lean-zio
 xq72rk zio: kqueue's mach_port arm reports success for a refused registration
-gbgzjx zio: establish whether a poll interrupted by a signal can lose buffered kqueue changes on macOS
 6v4joj lean-zio: lake test fails in a checkout started from another path's Lake build
 przpmt Tag a lean-zio commit for its consumer and test a build from an outside package
 ifwf3e Replace lz_wait's one-nanosecond cap with a flush operation in zio
